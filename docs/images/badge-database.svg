@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="147" height="22" role="img" aria-label="database: PostgreSQL">
+  <title>database: PostgreSQL</title>
+  <rect width="147" height="22" rx="4" fill="#485668"/>
+  <path d="M66 0h77q4 0 4 4v14q0 4-4 4H66Z" fill="#355f87"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="33" y="15">database</text>
+    <text x="106.5" y="15">PostgreSQL</text>
+  </g>
+</svg>

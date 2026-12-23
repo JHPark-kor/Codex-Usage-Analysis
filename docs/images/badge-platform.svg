@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="127" height="22" role="img" aria-label="platform: Windows">
+  <title>platform: Windows</title>
+  <rect width="127" height="22" rx="4" fill="#485668"/>
+  <path d="M63 0h60q4 0 4 4v14q0 4-4 4H63Z" fill="#146fa1"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="31.5" y="15">platform</text>
+    <text x="95" y="15">Windows</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126" height="22" role="img" aria-label="deployment: Local">
+  <title>deployment: Local</title>
+  <rect width="126" height="22" rx="4" fill="#485668"/>
+  <path d="M80 0h42q4 0 4 4v14q0 4-4 4H80Z" fill="#187464"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="40" y="15">deployment</text>
+    <text x="103" y="15">Local</text>
+  </g>
+</svg>
