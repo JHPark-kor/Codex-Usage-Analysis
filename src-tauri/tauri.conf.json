@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Codex Usage Dashboard",
+  "identifier": "local.codexusage.dashboard",
+  "version": "0.3.0",
+  "build": {"frontendDist":"../dist","beforeBuildCommand":"npm run build"},
+  "app": {
+    "windows":[{"label":"main","visible":false,"title":"Codex Usage  ·  수집 현황","width":1380,"height":920,"minWidth":760,"minHeight":600,"center":true}],
+    "security":{"csp":"default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"}
+  },
+  "bundle":{"active":true,"targets":["nsis"],"icon":["icons/icon.ico","icons/icon.png"],"windows":{"webviewInstallMode":{"type":"skip"},"nsis":{"installMode":"currentUser","languages":["Korean","English"]}}}
+}

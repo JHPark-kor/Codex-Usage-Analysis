@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="22" role="img" aria-label="Built with Codex">
+  <title>Built with Codex</title>
+  <rect width="120" height="22" rx="4" fill="#485668"/>
+  <path d="M68 0h48q4 0 4 4v14q0 4-4 4H68Z" fill="#1e293b"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="34" y="15">Built with</text>
+    <text x="94" y="15">Codex</text>
+  </g>
+</svg>
