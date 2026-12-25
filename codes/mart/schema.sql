@@ -47,6 +47,8 @@ CREATE TABLE mart.quality_daily (
        CHECK (day_status IN ('not_checked','partial','checked','no_data')),
     table_name text, rule_name text,
     assessed bigint, errors bigint, deferred bigint, unverified bigint,
+    occurred bigint, unresolved bigint, occurrence_total bigint, legacy boolean,
+    CONSTRAINT quality_history_bounds CHECK (unresolved BETWEEN 0 AND occurred AND occurred<=occurrence_total),
     UNIQUE NULLS NOT DISTINCT(event_day,day_zone,table_name,rule_name),
     CHECK ((table_name IS NULL)=(rule_name IS NULL)),
     CHECK (errors BETWEEN 0 AND assessed AND deferred>=0 AND unverified>=0)

@@ -71,10 +71,11 @@ SELECT json_build_array('source',source_type,error_type,status,retry_count,
  floor(extract(epoch FROM first_detected_at)*1000)::bigint,
  floor(extract(epoch FROM last_detected_at)*1000)::bigint,
  floor(extract(epoch FROM resolved_at)*1000)::bigint,outcome)
-FROM ops.source_errors WHERE resolved_at IS NULL OR resolved_at>=(current_date-29)::timestamptz
+FROM ops.source_errors WHERE outcome IS DISTINCT FROM 'confirmed_missing'
+ AND (resolved_at IS NULL OR resolved_at>=(current_date-29)::timestamptz)
 ORDER BY first_detected_at,error_id;
 
 SELECT json_build_array('quality',event_day,day_status,table_name,rule_name,
- assessed,errors,deferred,unverified) FROM mart.quality_daily
+ occurrence_total,occurred,deferred,unverified,unresolved,legacy) FROM mart.quality_daily
  WHERE event_day>=current_date-29 ORDER BY event_day,table_name,rule_name;
 COMMIT;

@@ -34,12 +34,15 @@ erDiagram
 
 ## 02. 데이터 품질
 
-어제 작성한 메시지를 오늘 검사하면 결과는 **어제의 품질 지표**에 반영됩니다. 같은 범위를 다시 검사하면 최신 결과만 반영합니다.
+어제 작성한 메시지를 오늘 검사하면 결과는 **어제의 품질 지표**에 반영됩니다. 같은 범위를 다시 검사하면 발생 이력을 유지하고 미해결 건수를 갱신합니다.
 
 ```mermaid
 erDiagram
     quality_runs ||--o{ audit_slices : "검사 범위"
     quality_runs ||--o{ quality_results : "항목별 결과"
+    quality_runs ||--o{ quality_issues : "최초와 마지막 탐지"
+    audit_slices ||--o{ quality_issues : "범위"
+    quality_issues }o..o| quality_daily : "발생과 미해결"
     audit_slices }o..o{ quality_daily : "기록 발생일"
     quality_results }o..o| quality_daily : "전체 건수와 오류 건수"
     quality_daily {
@@ -49,6 +52,10 @@ erDiagram
         text rule_name
         bigint assessed
         bigint errors
+        bigint occurrence_total
+        bigint occurred
+        bigint unresolved
+        boolean legacy
     }
 ```
 

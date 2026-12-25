@@ -110,7 +110,7 @@ def checks(cli,db,root,env):
     due=json.loads(cli('audit-due',*dirs))
     need(due['audit']=='not_due' and due['mart']['status']=='current',due)
     eq("SELECT count(*) FROM mart_control.refresh_log WHERE origin='audit'",1)
-    db("DELETE FROM raw.messages WHERE thread_id='S'")
+    db("CREATE TABLE q_saved AS SELECT * FROM raw.messages WHERE thread_id='S'; DELETE FROM raw.messages WHERE thread_id='S'")
     result=json.loads(cli('audit-recheck',*dirs))
     need(result['mart']['status']=='updated',result)
     eq("""SELECT sum(errors) FROM mart.quality_daily WHERE table_name='messages'
@@ -119,7 +119,12 @@ def checks(cli,db,root,env):
     eq("""SELECT sum(errors) FROM mart.quality_daily WHERE table_name='messages'
         AND rule_name='row_missing'""",1)
     eq("SELECT sum(errors) FROM mart.quality(current_date-10,current_date,'week') WHERE table_name='messages' AND rule_name='row_missing'",1)
-    print('PASS completed audit automatically refreshes, recheck replaces previous result')
+    db("INSERT INTO raw.messages SELECT * FROM q_saved")
+    cli('audit-recheck',*dirs)
+    eq("SELECT sum(occurred),sum(unresolved),sum(errors) FROM mart.quality_daily WHERE table_name='messages' AND rule_name='row_missing'",'1|0|0')
+    db(mart.LOCK+mart.upgrade()+mart.refresh('install')+'COMMIT;')
+    eq("SELECT sum(occurred),sum(unresolved) FROM mart.quality_daily WHERE table_name='messages' AND rule_name='row_missing'",'1|0')
+    print('PASS completed audit refresh, repeated detection, repair and mart upgrade')
     old_count=db('SELECT count(*) FROM mart_control.refresh_log')
     run(14,'2026-02-01T09:00',-1)
     fail=json.loads(cli('audit',*dirs))

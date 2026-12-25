@@ -9,7 +9,7 @@ function advice(c:Issue){
  if(c.status==='해결')return '복구가 기록되었습니다. 같은 원인이 반복되는지 확인하세요.'
  if(c.status==='일부 복구')return '수집은 재개됐습니다. 당시 보류된 원본의 복구 완료 여부는 이 기록만으로 확인되지 않습니다.'
  if(c.status==='복구 중')return '자동 복구가 진행 중입니다. 재시도 결과를 확인하세요.'
- if(c.status==='결측')return '원본 손실로 분류됐습니다. 품질 검사에서 영향받은 범위를 확인하세요.'
+ if(c.code==='unknown_producer')return '원본을 보존했습니다. 새 작업 유형의 수집 또는 제외 정책을 확인하세요.'
  if(c.component==='PostgreSQL')return '로컬 PostgreSQL이 실행 중인지 확인한 뒤 새로고침하세요.'
  if(c.component==='Disk')return '남은 공간을 확인하고 불필요한 파일을 정리하세요. 수집 원본은 보존하세요.'
  if(c.code==='parent_delayed')return '기본 로그에 해당 작업이 기록됐는지 확인하세요. 연결되면 자동으로 대기가 해제됩니다.'
@@ -51,7 +51,7 @@ export function Incidents({issues,days,go}:Shared){
 const pages=['수집 실행','품질 검사','자원 측정','장애 이력']
 const cols=[
  ['실행 시각','상태','수집 방식','출처','이벤트','신규 용량','처리시간 (ms)'],
- ['발생일','검사 항목','테이블','전체 건수','오류 건수','오류율','상태'],
+ ['발생일','검사 항목','테이블','전체 건수','오류 발생','오류율','미해결','상태'],
  ['측정 시각','메모리','DB','Trace','백업','여유 공간'],
  ['발생 시각','상태','발생 위치','원인','재개까지','해결까지']]
 type Entry={cells:string[],kind:string,extra:string[][]}
@@ -63,10 +63,10 @@ export function Records({d,days,runs,issues,initial}:{initial:number}&Shared){
    if(tab===0)return runs.filter(r=>accept(r.day)).reverse().map(r=>({kind:r.status,
    cells:[time(r.at),r.status,r.mode,r.source,fmt(r.added??r.events),bytes(r.amount),fmt(r.stage[0],2)],
    extra:[['대상 파일',fmt(r.files)],['대기',fmt(r.pending)],['실패',fmt(r.failed)],['신규 격리',fmt(r.held)],['검증 용량',bytes(r.recheck)],['성능 집계',r.eligible?'포함':'제외'],['CPU 사용률',pct(r.cpu)],['최대 메모리',bytes(r.peak)],...stages.map((n,i)=>[n+' (ms)',fmt(r.stage[i],3)])]}))
-   if(tab===1)return d.quality.filter(x=>accept(x[0])).reverse().map(([dt,status,t,rule,n,bad,h,u])=>{
+   if(tab===1)return d.quality.filter(x=>accept(x[0])).reverse().map(([dt,status,t,rule,n,bad,h,u,open,legacy])=>{
      const label=qualityLabels[qualityType(rule)]??'미분류'
-     return {kind:label,cells:[dt,label,t??'—',fmt(n),fmt(bad),pct(rate(bad,n)),qualityStates[status]],
-        extra:[['검사 규칙',rule??'—'],['보류',fmt(h)],['미확인',fmt(u)]]}})
+     return {kind:label,cells:[dt,label,t??'—',fmt(n),fmt(bad),pct(rate(bad,n)),fmt(open),qualityStates[status]],
+        extra:[['검사 규칙',rule??'—'],['집계 기준',legacy?'과거 최초 집계 포함':'개별 오류 이력'],['보류',fmt(h)],['미확인',fmt(u)]]}})
    if(tab===2)return d.resource.filter(x=>accept(day(x[0]))).reverse().map(a=>({kind:'Manager',
      cells:[time(a[0]),bytes(a[3]),bytes(a[5]),bytes(a[6]),bytes(a[7]),bytes(a[8])],
      extra:[['측정 대상','Manager'],['프로세스 실행 이후 최대 메모리',bytes(a[4])]]}))

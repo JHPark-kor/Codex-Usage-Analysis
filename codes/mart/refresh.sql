@@ -121,7 +121,7 @@ BEGIN
     IF EXISTS(SELECT FROM cu_days) THEN
         DELETE FROM mart.quality_daily q USING cu_days WHERE q.event_day=d;
         INSERT INTO mart.quality_daily
-        SELECT event_day,day_zone,day_status,table_name,rule_name,assessed,errors,deferred,unverified
+        SELECT event_day,day_zone,day_status,table_name,rule_name,assessed,errors,deferred,unverified,occurred,unresolved,occurrence_total,legacy
         FROM mart_control.quality_source JOIN cu_days ON event_day=d;
     END IF;
 

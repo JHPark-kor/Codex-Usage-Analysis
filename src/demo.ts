@@ -46,7 +46,7 @@ for (let i = 0; i < 30; i++) {
   fixture.volume.push([date,Math.round(count*.6),total,bytes])
   const rules = ['row_missing','missing_turn','logical_duplicate','valid_id','turn_sum']
   rules.forEach((rule,k) => fixture.quality.push([day(stamp-dayMs),'checked','turns',rule,
-    1701+i*103+k*48, k === 1 && i % 2 === 1 ? 1 : 0,0,0]))
+    1701+i*103+k*48, k === 1 && i % 2 === 1 ? 1 : 0,0,0,k === 1 && i % 4 === 1 ? 1 : 0,false]))
   fixture.daily_resource.push([date,'Manager',900000,500000,8472800,9131002],
     [date,'Collector',170000,175000,74058000,81642000])
   const db = 623e6+i*5e6, trace = 432e6+i*12e6, free = 182e9+(29-i)*1e9

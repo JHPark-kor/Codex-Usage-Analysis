@@ -62,14 +62,15 @@ export function Overview({d,days,issues,go}:Shared){
  <section className={s.block}>
    <div className={s.between}><h2>데이터 품질</h2><Link onClick={()=>go(3,1)}>항목별 내역</Link></div>
    <div className={s.caption}>{last?<>{last[0]} 발생 데이터 <Label text={qualityStates[last[1]]}/></>:'검사 기록 없음'}</div>
-   <div className={s.scroll}><table className={s.quality}><thead><tr><th>항목</th><th>전체 건수</th><th>오류 건수</th><th>오류율</th><th>최근 {days.length}일</th></tr></thead>
+   <div className={s.scroll}><table className={s.quality}><thead><tr><th>항목</th><th>전체 건수</th><th>오류 발생</th><th>오류율</th><th>미해결</th><th>최근 {days.length}일</th></tr></thead>
    <tbody>{qualityLabels.map((name,i)=>{
       const x=quality(d,qdays.at(-1)!,i)
-      return <tr key={name}><td>{name}</td><td>{fmt(x.n)}</td><td className={x.bad?s.red:''}>{fmt(x.bad)}</td>
-        <td className={x.bad?s.red:''}>{pct(x.rate)}</td>
+      return <tr key={name}><td>{name}</td><td>{fmt(x.n)}</td><td>{fmt(x.bad)}</td>
+        <td>{pct(x.rate)}</td><td className={x.open?s.red:''}>{fmt(x.open)}</td>
         <td><div className={s.spark}><Chart days={qdays} values={qdays.map(d0=>quality(d,d0,i).rate)} format={pct} label={name} mini/></div></td></tr>
    })}</tbody></table></div>
-   <p className={s.note}>항목마다 전체 건수의 단위가 다릅니다. 보류·미확인은 오류율 계산에서 제외합니다.</p>
+   <p className={s.note}>추이는 발생일별 오류율입니다. 미해결은 해당 발생일의 남은 오류입니다.
+   {d.quality.some(q=>q[9]&&qdays.includes(q[0]))&&' 이전 검사 이력은 최초 집계 기준을 포함합니다.'}</p>
  </section>
  <div className={s.statusRow}><span>Manager <Label text={status}/></span><span>PostgreSQL <Label text={d.error?'연결 실패':'연결됨'}/></span>
  <TraceStatus manager={d.manager}/>

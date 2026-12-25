@@ -1,5 +1,5 @@
 {
-  "name":"codex-usage-dashboard","version":"0.3.0","private":true,"type":"module",
+  "name":"codex-usage-dashboard","version":"0.4.0","private":true,"type":"module",
   "scripts":{
     "build":"tsc --noEmit && vite build",
     "dev":"vite --mode demo",

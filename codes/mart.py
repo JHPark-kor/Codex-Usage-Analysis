@@ -27,6 +27,26 @@ def ddl():
     schema = (SQL / 'schema.sql').read_text(encoding='utf8')
     return schema.replace('-- QUALITY_SOURCE', daily) + '\n' + (SQL / 'refresh.sql').read_text(encoding='utf8')
 
+def upgrade():
+    """Add quality history without rebuilding unrelated marts or refresh logs."""
+    daily = pipeline_file('08_quality_daily.sql').read_text(encoding='utf-8-sig')
+    refresh_sql = (SQL/'refresh.sql').read_text(encoding='utf8').replace(
+        'CREATE FUNCTION mart_control.refresh_v1', 'CREATE OR REPLACE FUNCTION mart_control.refresh_v1')
+    return """
+ALTER TABLE mart.quality_daily ADD COLUMN IF NOT EXISTS occurred bigint,
+ ADD COLUMN IF NOT EXISTS unresolved bigint, ADD COLUMN IF NOT EXISTS occurrence_total bigint,
+ ADD COLUMN IF NOT EXISTS legacy boolean;
+DO $bounds$
+BEGIN
+ IF NOT EXISTS(SELECT FROM pg_constraint WHERE conrelid='mart.quality_daily'::regclass
+    AND conname='quality_history_bounds') THEN
+    ALTER TABLE mart.quality_daily ADD CONSTRAINT quality_history_bounds
+      CHECK (unresolved BETWEEN 0 AND occurred AND occurred<=occurrence_total);
+ END IF;
+END $bounds$;
+CREATE OR REPLACE VIEW mart_control.quality_source AS
+""" + daily + '\n' + refresh_sql + '\nDELETE FROM mart.quality_daily;\n'
+
 def execute(script, *, diagnostics=False, multiline=False):
     import importlib.util
     spec = importlib.util.spec_from_file_location('open_sql', pipeline_file('open_sql.py'))
@@ -82,14 +102,14 @@ SELECT json_build_object('runs',count(*),'eligible',count(*) FILTER (WHERE eligi
 """
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('command',choices=['preview','install','refresh','status','verify','replay'])
+    parser.add_argument('command',choices=['preview','install','upgrade','upgrade-preview','refresh','status','verify','replay'])
     parser.add_argument('--diagnostics',action='store_true')
     options=parser.parse_args()
     op=options.command
-    if op in ('preview','install'):
-        script=LOCK+ddl()+refresh('install')+STATUS
+    if op in ('preview','install','upgrade','upgrade-preview'):
+        script=LOCK+(upgrade() if op.startswith('upgrade') else ddl())+refresh('install')+STATUS
         script+=(SQL/'verify.sql').read_text(encoding='utf8')
-        if op=='preview':
+        if op.endswith('preview'):
             script+=refresh('test')+'ROLLBACK;'
         else:
             script+='COMMIT;'

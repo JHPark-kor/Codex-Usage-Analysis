@@ -5,7 +5,7 @@ export type Manager = {normal_waits?:number,delayed_waits?:number,paused?:boolea
    warning?:number,free?:number,capacity?:number,error?:string,new_trace_gate?:string,
    trace_activity?:'confirmed'|'waiting'|'desktop_closed'|'unlinked'|'unconfirmed',trace_observed_at_ms?:number}
 export type Reading=[string,string,V,V,V,V]
-export type Quality=[string,string,string|null,string|null,V,V,V,V]
+export type Quality=[string,string,string|null,string|null,V,V,V,V,V,boolean|null]
 export type TraceEvent=[number,number,string,string,string,boolean]
 type Source=[string,string,string,number,number,number,V,string]
 export type Data = {
@@ -45,8 +45,8 @@ export const qualityType=(r?:string|null)=>{
 export const qualityStates:Record<string,string>={not_checked:'미검사',checked:'검사 완료',partial:'부분 검사',no_data:'기록 없음'}
 export function quality(data:Data,d:string,i:number){
   const list=data.quality.filter(q=>q[0]===d&&q[1]!=='not_checked'&&qualityType(q[3])===i)
-  const add=(k:4|5|6|7)=>list.length?sum(list.map(q=>q[k]??0)):null
-  return {n:add(4),bad:add(5),rate:rate(add(5),add(4)),held:add(6),unknown:add(7)}
+  const add=(k:4|5|6|7|8)=>list.length?sum(list.map(q=>q[k]??0)):null
+  return {n:add(4),bad:add(5),open:add(8),rate:rate(add(5),add(4)),held:add(6),unknown:add(7)}
 }
 export function stats(list:V[]){
   const a=list.filter((v):v is number=>v!=null).sort((x,y)=>x-y),n=a.length
@@ -71,7 +71,7 @@ export function runs(d:Data){
 export type Run=ReturnType<typeof runs>[number]
 export const reasons:Record<string,string>={
  db_offline:'데이터베이스 연결 실패',db_merge:'데이터베이스 적재 실패',collector_busy:'다른 수집 작업 실행 중',
- invalid_compression:'압축 원본 해제 실패',parent_delayed:'Trace와 기본 로그 연결 장기 대기',source_delayed:'원본 기록 장기 대기',wait_complete:'대기 해소',wait_transferred:'원본 오류로 전환',source_missing:'미처리 원본 경로 확인 필요',
+ unknown_producer:'새 작업 유형 확인 필요',producer_classified:'작업 유형 확인 완료',invalid_compression:'압축 원본 해제 실패',parent_delayed:'Trace와 기본 로그 연결 장기 대기',source_delayed:'원본 기록 장기 대기',wait_complete:'대기 해소',wait_transferred:'원본 오류로 전환',source_missing:'미처리 원본 경로 확인 필요',
  session_pending:'기본 로그와의 연결 대기',worker_exit:'수집기 비정상 종료',worker_lost:'수집기 응답 중단',
  watch_interrupted:'파일 변경 감지 중단',watch_recovered:'파일 변경 감지 복구',source_io:'파일 접근 오류',
  timeout:'수집 제한 시간 초과',session_nul_only:'내용이 없는 세션 파일',disk_critical:'디스크 공간 부족',
@@ -84,7 +84,7 @@ export const reasons:Record<string,string>={
 export const reason=(code:string)=>reasons[code]??'원인 확인 필요'
 export type Issue={ref:string;at:number;component:string;type:string;code:string;status:string;events:TraceEvent[];resume?:number;done?:V;attempts?:number}
 export const active=(c:Issue)=>!['해결','결측'].includes(c.status)
-export const urgent=(c:Issue)=>['격리','확인 필요','결측'].includes(c.status)
+export const urgent=(c:Issue)=>['격리','확인 필요'].includes(c.status)
 export function incidents(d:Data){
   const groups=new Map<number,TraceEvent[]>()
   for(const e of d.incident){if(!groups.has(e[0]))groups.set(e[0],[]);groups.get(e[0])!.push(e)}
@@ -99,7 +99,8 @@ export function incidents(d:Data){
   }
   let ordinal=0
   for(const [src,code,state,attempts,at,seen,done,outcome] of d.source){
-    const status=outcome==='confirmed_missing'?'결측':state==='resolved'?'해결':state==='retrying'?'복구 중':state==='quarantined'?'격리':'확인 필요'
+    if(outcome==='confirmed_missing')continue
+    const status=state==='resolved'?'해결':state==='retrying'?'복구 중':state==='quarantined'?'격리':'확인 필요'
     const events:TraceEvent[]=[[0,at,'source','failed',code,false]]
     if((done??seen)>at)events.push([0,done??seen,'source',done?'resolved':state,outcome||code,false])
     list.push({ref:'원본 '+(++ordinal),at,code,component:'Collector',status,events,done,attempts,type:src==='trace'?'Trace 원본':'기본 로그 원본'})

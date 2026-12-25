@@ -36,6 +36,8 @@ try {
     await page.goto(base)
     await page.getByRole('note').filter({hasText:'데모'}).waitFor()
     await page.getByTestId('trace-status').waitFor()
+    await page.getByRole('columnheader',{name:'오류 발생',exact:true}).waitFor()
+    await page.getByRole('columnheader',{name:'미해결',exact:true}).waitFor()
     await page.evaluate(()=>document.fonts.ready)
     await click('최근 30일')
     await page.locator('button').filter({hasText:'신규 데이터'}).first().click()

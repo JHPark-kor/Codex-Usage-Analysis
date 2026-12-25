@@ -43,7 +43,7 @@ INSERT INTO cu_comparison SELECT 'hours',count(*) FROM expected s
  WHERE (s.nb,s.nt,s.ne,s.nr,s.nm,s.n) IS DISTINCT FROM
        (r.batch_count,r.turn_count,r.event_count,r.added_runs,r.measured_runs,r.new_bytes);
 
-WITH src AS (SELECT event_day,day_zone,day_status,table_name,rule_name,assessed,errors,deferred,unverified
+WITH src AS (SELECT event_day,day_zone,day_status,table_name,rule_name,assessed,errors,deferred,unverified,occurred,unresolved,occurrence_total,legacy
              FROM mart_control.quality_source), diff AS (
   (SELECT * FROM src EXCEPT ALL SELECT * FROM mart.quality_daily)
   UNION ALL (SELECT * FROM mart.quality_daily EXCEPT ALL SELECT * FROM src)
