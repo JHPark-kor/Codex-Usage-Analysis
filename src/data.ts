@@ -79,6 +79,8 @@ export const reasons:Record<string,string>={
  recovered:'복구 완료',partial_recovery:'수집 재개 후 일부 기록 보류',sync_ok:'다음 수집 완료',
  event_integrity:'저장 순서 확인 필요',duplicate_files:'중복 파일 감지',audit_failed:'품질 검사 실패',
  audit_completed:'품질 검사 완료',source_decode:'원본 해석 실패',source_loss:'원본 손실',
+ adapter_unavailable:'버전 점검 응답 없음',probe_ok:'호환성 확인 완료',update_resume:'업데이트 후 수집 재개',update_complete:'업데이트 후 복구 완료',
+ audit_rechecked:'누락 재검사 완료',missing_remains:'미복구 기록 확인 필요',recheck_failed:'누락 재검사 실패',quality_refresh_failed:'품질 집계 갱신 실패',
  db_recovered:'데이터베이스 연결 복구',compatibility:'버전 호환성 확인 필요',version_changed:'버전 변경 감지'
 }
 export const reason=(code:string)=>reasons[code]??'원인 확인 필요'
@@ -95,7 +97,7 @@ export function incidents(d:Data){
     const done=events.find(e=>e[3]==='resolved'||(kind!=='collection'&&['completed','running'].includes(e[3])))?.[1]
     const status=done?'해결':events.some(e=>e[3]==='partial')?'일부 복구':['retrying','resumed'].includes(last[3])?'복구 중':'확인 필요'
     list.push({ref:'장애 '+events[0][0],at,code,component,status,events,done,resume:events.find(e=>e[3]==='resumed')?.[1],
-      type:component==='Disk'?'컴퓨터 환경':kind==='quality'?'품질 검사':['source_changed','duplicate_files','event_integrity','session_pending','parent_delayed','source_delayed'].includes(code)?'데이터':'시스템'})
+      type:component==='Disk'?'컴퓨터 환경':['quality','quality_repair'].includes(kind)?'품질 검사':['source_changed','duplicate_files','event_integrity','session_pending','parent_delayed','source_delayed'].includes(code)?'데이터':'시스템'})
   }
   let ordinal=0
   for(const [src,code,state,attempts,at,seen,done,outcome] of d.source){

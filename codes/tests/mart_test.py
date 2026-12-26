@@ -143,6 +143,32 @@ def checks(cli,db,root,env):
         need(json.loads(proc.communicate(timeout=40)[0])['result']['keys']==0,'concurrent refresh')
     rows=db((CODES/'snapshot.sql').read_text(encoding='utf8')).splitlines()
     need(any(json.loads(row)[0]=='mart_time' for row in rows),'dashboard read')
+    # Adjacent legacy probe failure + successful update form one incident.
+    # A missing resume, different previous version or installation does not.
+    snap=(CODES/'snapshot.sql').read_text(encoding='utf8')
+    live=snap[:snap.index("SELECT json_build_array('mart_time'")]+snap[snap.index("WITH entries AS"):]
+    def history():
+        data=list(map(json.loads,db(live).splitlines()))
+        need(not any(e[0] in ('run','volume') for e in data),'live endpoint expanded to full mart')
+        return [e for e in data if e[0]=='incident' and e[3]=='update']
+    db("""INSERT INTO ops.events(event_id,instance_id,seq,at_ms,incident_id,kind,phase,severity,code,message,attempt,notify,details)
+       SELECT md5('probe'||n)||md5(n::text),repeat('d',32),n,
+          (extract(epoch from now())*1000)::bigint+n,repeat(CASE WHEN n=1 THEN '1' ELSE '2' END,64),
+          'update',phase,CASE WHEN n<=2 THEN 'warn' ELSE 'info' END,code,'test',0,false,
+          jsonb_build_object('version',CASE WHEN n=1 THEN '1.0' ELSE '2.0' END,'previous','1.0')
+       FROM (VALUES(1,'failed','adapter_unavailable'),(2,'detected','version_changed'),(3,'verified','probe_ok'),
+                   (4,'resumed','update_resume'),(5,'resolved','update_complete')) x(n,phase,code)""")
+    seen=history()
+    need(len(seen)==5 and len({v[1] for v in seen})==1 and seen[-1][4]=='resolved','legacy update chain')
+    eq("SELECT count(distinct incident_id) FROM ops.events WHERE instance_id=repeat('d',32)",2)
+    for change in ["details='{}'", "instance_id=repeat('e',32)", "code='different'"]:
+        db(f"UPDATE ops.events SET {change} WHERE instance_id=repeat('d',32) AND seq=2")
+        need(len({v[1] for v in history()})>1,'unrelated failures merged')
+        db("""UPDATE ops.events SET details='{"version":"2.0","previous":"1.0"}',
+              instance_id=repeat('d',32),code='version_changed' WHERE kind='update' AND seq=2""")
+    db("DELETE FROM ops.events WHERE instance_id=repeat('d',32) AND seq=4")
+    need(len({v[1] for v in history()})==2,'missing resume falsely closed incident')
+    print('PASS live view, legacy probe chain, partial and unrelated updates')
     print('PASS five source checks, simultaneous refreshes and read-only dashboard')
 
 if __name__=='__main__':

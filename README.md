@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md#v040"><img src="docs/images/badge-version.svg" alt="Version v0.4.0"></a>
+  <a href="CHANGELOG.md#v050"><img src="docs/images/badge-version.svg" alt="Version v0.5.0"></a>
   <a href="docs/dashboard.md#실행"><img src="docs/images/badge-platform.svg" alt="Platform Windows"></a>
   <a href="docs/mart.md"><img src="docs/images/badge-database.svg" alt="Database PostgreSQL"></a>
   <a href="#대시보드-아키텍처"><img src="docs/images/badge-deployment.svg" alt="Deployment Local"></a>
@@ -53,7 +53,7 @@ Codex Usage 데이터 수집 파이프라인을 통해 **나만의 AI 사용 기
 - **수집량** — 작업 수, 이벤트 수, 신규 데이터 용량의 최근 7일·30일 추이
 - **데이터 품질** — 행 누락, 필수값 누락, 중복 저장, 잘못된 값, 기록 간 불일치의 발생 건수와 오류율
 
-**오류 발생**에는 복구된 기록도 남습니다. 지금 확인이 필요한 건수는 **미해결**에서 볼 수 있습니다.
+**오류 발생**에는 복구된 기록도 남습니다. **미해결**에는 아직 복구가 확인되지 않은 건수만 표시됩니다. 화면이 보이는 동안에는 1분마다 최신 검사 결과를 확인합니다.
 
 ![데이터 품질 화면. 날짜별 검사 상태와 항목별 전체 건수, 오류 발생, 오류율, 미해결 건수와 최근 7일 추이](docs/images/quality.png)
 

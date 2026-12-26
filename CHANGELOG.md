@@ -4,6 +4,13 @@
 
 ## 다음 변경
 
+## v0.5.0
+
+[이 버전의 소스 코드](https://github.com/JHPark-kor/Codex-Usage-Analysis/tree/dashboard-v0.5.0)
+
+- 화면이 열려 있으면 1분마다 품질 집계도 다시 읽습니다. 복구 후 미해결 건수가 줄어도 오류 발생 이력은 유지합니다.
+- 버전 점검 실패와 이후 복구가 별도 장애로 남은 경우, 같은 설치에서 버전과 처리 순서가 확인되면 한 건으로 보여줍니다.
+
 ## v0.4.0
 
 [이 버전의 소스 코드](https://github.com/JHPark-kor/Codex-Usage-Analysis/tree/dashboard-v0.4.0)

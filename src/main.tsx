@@ -24,7 +24,7 @@ function App(){
        warn('PostgreSQL 연결 또는 조회 실패 · 마지막으로 확인한 값을 유지합니다.')
        store(old=>old?{...old,manager:v.manager,error:v.error}:old)
      }else{
-       store(old=>live&&old?{...old,incident:v.incident,source:v.source,manager:v.manager,error:undefined}:v)
+       store(old=>live&&old?{...old,incident:v.incident,source:v.source,quality:v.quality??old.quality,manager:v.manager,error:undefined}:v)
        if(!live)warn('')
        else warn(old=>old?'연결을 다시 확인했습니다. 집계값은 새로고침 후에 갱신됩니다.':'')
      }

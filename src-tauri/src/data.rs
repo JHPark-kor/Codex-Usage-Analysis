@@ -184,21 +184,18 @@ async fn read(live: bool) -> Answer {
             .find("SELECT json_build_array('mart_time'")
             .ok_or("schema")?;
         let b = SNAPSHOT.find("WITH entries AS").ok_or("schema")?;
-        let e = SNAPSHOT
-            .find("SELECT json_build_array('quality'")
-            .ok_or("schema")?;
-        partial = format!("{}{}COMMIT;", &SNAPSHOT[..a], &SNAPSHOT[b..e]);
+        // Include the small 30-day quality projection without refreshing the mart.
+        partial = format!("{}{}", &SNAPSHOT[..a], &SNAPSHOT[b..]);
         &partial
     } else {
         SNAPSHOT
     };
     let rows = c.fetch_all(sql).await.map_err(|_| "db_query")?;
-    let mut out = json!({"incident":[],"source":[],"cores":cores()});
+    let mut out = json!({"incident":[],"source":[],"quality":[],"cores":cores()});
     if !live {
         for k in [
             "volume",
             "run",
-            "quality",
             "resource",
             "daily_resource",
             "daily_storage",

@@ -37,10 +37,37 @@ FROM samples ORDER BY at_ms;
 -- Ignore normal waiting, notifications acknowledging a command, and roll-ups
 -- already represented by per-source records. Keep older outstanding cases.
 WITH entries AS (
+ -- Older Managers split a failed probe from the same pause when the version
+ -- changed. Require the exact adjacent update sequence in one installation.
+ WITH updates AS (
+   SELECT instance_id,incident_id,phase,code,details,
+     lag(incident_id) OVER w prior_id,lag(code) OVER w prior_code,
+     lag(phase) OVER w prior_phase,lag(details->>'version') OVER w prior_version,
+     array_agg(code) OVER chain AS codes, array_agg(phase) OVER chain AS phases,
+     bool_and(incident_id IS NOT NULL) OVER chain AS identified,
+     min(incident_id) OVER chain AS first_id,max(incident_id) OVER chain AS last_id,
+     array_agg(details->>'version') OVER chain AS versions
+   FROM ops.events WHERE kind='update'
+   WINDOW w AS (PARTITION BY instance_id ORDER BY seq),
+          chain AS (w ROWS BETWEEN CURRENT ROW AND 3 FOLLOWING)
+ ), bridges AS (
+   SELECT instance_id,incident_id,prior_id FROM updates
+   WHERE prior_code='adapter_unavailable' AND prior_phase='failed'
+     AND prior_version=details->>'previous' AND prior_version<>details->>'version'
+     AND prior_id<>incident_id AND identified AND first_id=last_id
+     AND codes=ARRAY['version_changed','probe_ok','update_resume','update_complete']
+     AND phases=ARRAY['detected','verified','resumed','resolved']
+     AND versions=array_fill(details->>'version',ARRAY[4])
+ ), mapped AS (
+   SELECT e.instance_id,coalesce(b.prior_id,e.incident_id) incident_id,e.seq,e.kind,e.phase,
+          e.code,e.at_ms,e.severity,e.details,e.notify
+   FROM ops.events e LEFT JOIN bridges b ON e.kind='update'
+    AND (e.instance_id,e.incident_id)=(b.instance_id,b.incident_id)
+   WHERE e.kind NOT IN ('sync_sample','resource_sample','source_review','source_decode','source_loss',
+                        'control','supervisor') AND e.phase<>'waiting'
+ )
  SELECT *,row_number() OVER (PARTITION BY instance_id,incident_id ORDER BY seq DESC) AS last_rank
- FROM ops.events
- WHERE kind NOT IN ('sync_sample','resource_sample','source_review','source_decode','source_loss',
-                    'control','supervisor') AND phase<>'waiting'
+ FROM mapped
 ), linked AS (
  -- Older Managers marked a recovered link "partial" when an unrelated
  -- quarantine was still open. Require an isolated cause and a matching
